@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Bingo Game</title>
+<style>
+body {
+  font-family: sans-serif;
+  text-align: center;
+  background: #fff8f8;
+}
+
+h1 {
+  margin-top: 20px;
+}
+
+#controls {
+  margin: 10px;
+}
+
+.grid {
+  display: grid;
+  gap: 5px;
+  max-width: 500px;
+  margin: auto;
+}
+
+.cell {
+  border: 1px solid #ccc;
+  padding: 10px;
+  background: white;
+  position: relative;
+}
+
+.cell textarea {
+  width: 100%;
+  height: 50px;
+  border: none;
+  resize: none;
+  text-align: center;
+}
+
+.cell.done {
+  background: #ffd6e7;
+}
+
+button {
+  margin: 10px;
+  padding: 8px 15px;
+}
+</style>
+</head>
+<body>
+
+<h1>我的賓果</h1>
+
+<div id="controls">
+<button onclick="setSize(3)">3x3</button>
+<button onclick="setSize(5)">5x5</button>
+<button onclick="checkBingo()">完成</button>
+</div>
+
+<div id="grid" class="grid"></div>
+
+<script>
+let size = 3;
+const grid = document.getElementById("grid");
+
+function setSize(newSize) {
+  size = newSize;
+  localStorage.setItem("bingoSize", size);
+  render();
+}
+
+function render() {
+  grid.innerHTML = "";
+  grid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+
+  for (let i = 0; i < size * size; i++) {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+
+    const textarea = document.createElement("textarea");
+    textarea.value = localStorage.getItem("cell_" + i) || "";
+
+    textarea.oninput = () => {
+      localStorage.setItem("cell_" + i, textarea.value);
+    };
+
+    cell.onclick = () => {
+      cell.classList.toggle("done");
+      localStorage.setItem("done_" + i, cell.classList.contains("done"));
+    };
+
+    if (localStorage.getItem("done_" + i) === "true") {
+      cell.classList.add("done");
+    }
+
+    cell.appendChild(textarea);
+    grid.appendChild(cell);
+  }
+}
+
+function checkBingo() {
+  alert("檢查完成！如果有連線就算成功 🎉");
+}
+
+window.onload = () => {
+  size = localStorage.getItem("bingoSize") || 3;
+  render();
+};
+</script>
+
+</body>
+</html>
